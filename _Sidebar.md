@@ -1,0 +1,1 @@
+All of Box-db features follows IndexedDB mechanism
