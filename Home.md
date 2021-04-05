@@ -116,6 +116,17 @@ Properties
 - **BoxDB.Types.BLOB**: for [Blob](https://developer.mozilla.org/en-US/docs/Web/API/Blob) value
 - **BoxDB.Types.ANY**: for _any_ value (Skip type checking)
 
+
+#### BoxDB.Range
+
+> WIP
+
+
+#### BoxDB.Order
+
+> WIP
+
+
 #### BoxDB.interrupt()
 
 > The interrupt() method returns a [TransactionTask](#transactiontask) to abort transaction
