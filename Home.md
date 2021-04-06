@@ -412,7 +412,9 @@ Parameters
 
 Return value
 
-- **Promise<void>**
+- **Promise<[IDBValidKey](https://microsoft.github.io/PowerBI-JavaScript/modules/_node_modules_typedoc_node_modules_typescript_lib_lib_dom_d_.html#idbvalidkey)>**
+  - Returns added record's key (both in/out-of-line key)
+
 
 #### BoxModel.get()
 
