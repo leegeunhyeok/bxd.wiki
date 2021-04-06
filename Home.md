@@ -18,8 +18,9 @@ Boxdb is a promise-based browser ORM for [IndexedDB](https://developer.mozilla.o
   - [BoxDB.model](#boxdbmodel)
   - [BoxDB.open()](#boxdbopen)
   - [BoxDB.transaction](#boxtransaction)
+- [BoxOptions](#boxoptions)
 - [BoxScheme](#boxscheme)
-- [BoxOption](#boxoption)
+- [BoxData](#boxdata)
 - [BoxModel](#boxmodel)
   - [BoxModel.getName()](#boxmodelgetname)
   - [BoxModel.getVersion()](#boxmodelgetversion)
@@ -40,7 +41,6 @@ Boxdb is a promise-based browser ORM for [IndexedDB](https://developer.mozilla.o
 - [BoxCursorTask](#boxcursortask)
   - [BoxCursorTask.update()](#boxcursortaskupdate)
   - [Boxcursortask.delete()](#boxcursortaskdelete)
-- [BoxData](#boxdata)
 
 ## Documentation
 
@@ -186,6 +186,23 @@ Return value
 
 - **[BoxModel](#boxmodel)**
 
+### BoxOptions
+
+> Object store options
+
+```typescript
+interface BoxOptions {
+  autoIncrement?: boolean;
+  force?: boolean;
+}
+```
+
+- **autoIncrement**: `boolean` (default: `false`)
+  - Use [in-line key](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API/Basic_Concepts_Behind_IndexedDB#gloss_inline_key) for this object store
+  - For [autoIncrement](https://developer.mozilla.org/en-US/docs/Web/API/IDBObjectStore/autoIncrement) flag
+- **force**: `boolean` (default: `false`)
+  - Force update when version update (drop and recreate)
+
 ### BoxScheme
 
 > The `BoxScheme` is definition object for field name and data type and key/index options mapping
@@ -197,16 +214,16 @@ interface BoxScheme {
 
 // BoxDB.Types
 export enum BoxDataTypes {
-  BOOLEAN = 'boolean',
-  NUMBER = 'number',
-  STRING = 'string',
-  DATE = 'date',
-  ARRAY = 'array',
-  OBJECT = 'object',
-  REGEXP = 'regexp',
-  FILE = 'file',
-  BLOB = 'blob',
-  ANY = 'any',
+  BOOLEAN = '1',
+  NUMBER = '2',
+  STRING = '3',
+  DATE = '4',
+  ARRAY = '5',
+  OBJECT = '6',
+  REGEXP = '7',
+  FILE = '8',
+  BLOB = '9',
+  ANY = '0',
 }
 
 type ConfiguredType = {
@@ -245,22 +262,6 @@ Options
 - **unique**: `boolean` (`optional`)
   - Add [unique constraint](https://developer.mozilla.org/en-US/docs/Web/API/IDBObjectStore/createIndex#parameters) to this property's index
     - **_`index` option required_**
-
-### BoxOption
-
-> Object store options
-
-```typescript
-interface BoxOption {
-  autoIncrement?: boolean;
-}
-```
-
-- **autoIncrement**: `boolean` (default: `false`)
-  - Use [in-line key](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API/Basic_Concepts_Behind_IndexedDB#gloss_inline_key) for this object store
-  - For [autoIncrement](https://developer.mozilla.org/en-US/docs/Web/API/IDBObjectStore/autoIncrement) flag
-- **force**: `boolean` (default: `false`)
-  - Force update when version update (drop and recreate)
 
 ### BoxData
 
