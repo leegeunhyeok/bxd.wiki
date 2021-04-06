@@ -321,8 +321,17 @@ const User = box.model('user', {
   email: BoxDB.Types.STRING
 });
 
-// Model as constructor
-new User();
+// Model as value
+// (1) Create empty BoxData
+const u1 = new User();
+u1.name // string
+
+// (2) Create with initial data
+const u2 = new User({
+  _id: 0,
+  name: 'Jack',
+  age: 12
+});
 
 // Model methods for single transactions
 User.get(key);
