@@ -6,6 +6,10 @@
   - **WARNING**: Can not create/update/drop model after `BoxDB.open()`
 - Do transactions task via Models!
 
+## Demos
+
+- [daily-note](https://daily-note.vercel.app)
+
 ## Basic
 
 > WIP
