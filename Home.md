@@ -8,6 +8,8 @@ Boxdb is a promise-based browser ORM for [IndexedDB](https://developer.mozilla.o
 
 </div>
 
+👉 [Check browser supports](https://leegeunhyeok.github.io/bxd/demo)
+
 ## Table of Contents
 
 - [BoxDB](#boxdb)
