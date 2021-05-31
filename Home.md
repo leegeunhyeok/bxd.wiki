@@ -4,15 +4,9 @@
 
 <img src="https://user-images.githubusercontent.com/26512984/113550066-6b21bd00-962d-11eb-8e27-835d543199fe.png" width="250">
 
-Boxdb is a promise-based browser ORM for [IndexedDB](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API) - WIP..
+Boxdb is a promise-based browser ORM for [IndexedDB](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API)
 
 </div>
-
-> !!! DO NOT REFERENCE THIS CONTENT !!!
-
-> 🚨 Need update document contents. Wait for update.
-
-> This document will be updated in stable release (v1.0.0)
 
 👉 [Check browser supports](https://leegeunhyeok.github.io/bxd/demo)
 
@@ -25,11 +19,13 @@ Boxdb is a promise-based browser ORM for [IndexedDB](https://developer.mozilla.o
   - [BoxDB.interrupt()](#boxdbinterrupt) `static`
   - [BoxDB.box(name, schema[, options])](#boxdbbox)
   - [BoxDB.open(name, version)](#boxdbopen)
-  - [BoxDB.transaction(..tasks)](#boxtransaction)
-- [TransactionTask](#transactiontask)
+  - [BoxDB.transaction(...task)](#boxdbtransaction)
+- [BoxSchema](#boxschema)
 - [BoxOptions](#boxoptions)
-- [BoxScheme](#boxscheme)
 - [BoxData](#boxdata)
+- [OptionalBoxData](#optionalboxdata)
+- [BoxRange](#boxrange)
+- [BoxFilterFunction](#boxfilterfunction)
 - [Box](#box)
   - [Box.getName()](#boxgetname)
   - [Box.getVersion()](#boxgetversion)
@@ -37,30 +33,32 @@ Boxdb is a promise-based browser ORM for [IndexedDB](https://developer.mozilla.o
   - [Box.get(key)](#boxget)
   - [Box.put(value[, key])](#boxput)
   - [Box.delete(key)](#boxdelete)
-  - [Box.find(...filters)](#boxfind)
   - [Box.query(range)](#boxquery)
+  - [Box.find(...filter)](#boxfind)
   - [Box.clear()](#boxclear)
   - [Box.$add(value[, key])](#box$add)
   - [Box.$put(value[, key])](#box$put)
   - [Box.$delete(key)](#box$delete)
-  - [Box.$find(...filters)](#box$find)
+  - [Box.$query(range)](#box$query)
+  - [Box.$find(...filter)](#box$find)
 - [BoxCursorHandler](#boxcursorhandler)
   - [BoxCursorHandler.get([, order, limit])](#boxcursorhandlerget)
   - [BoxCursorHandler.update(updateValue)](#boxcursorhandlerupdate)
   - [BoxCursorHandler.delete()](#boxcursorhandlerdelete)
-- [BoxCursorTask](#boxcursortask)
-  - [BoxCursorTask.update(updateValue)](#boxcursortaskupdate)
-  - [Boxcursortask.delete()](#boxcursortaskdelete)
+- [TransactionCursorHandler](#transactioncursorhandler)
+  - [TransactionCursorHandler.update(updateValue)](#transactioncursorhandlerupdate)
+  - [TransactionCursorHandler.delete()](#transactioncursorhandlerdelete)
+- [TransactionTask](#transactiontask)
 
 ## Documentation
 
-> All of features follows IndexedDB mechanism
+> All of features follows IndexedDB mechanism.
 
 - References: [w3c](https://w3c.github.io/IndexedDB), [MDN](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API)
 
 ### BoxDB
 
-> The BoxDB class for IndexedDB and object stores management
+> The class for IndexedDB and object stores management.
 
 ```javascript
 const db = new BoxDB(databaseName, version);
@@ -94,7 +92,7 @@ Methods
 
 #### BoxDB.Types
 
-> The `BoxDB.Types` is constant value to specify model data type
+> The `BoxDB.Types` is a set of defined data types.
 
 ```javascript
 BoxDB.Types;
@@ -127,7 +125,7 @@ Properties
 
 #### BoxDB.Range
 
-> The `BoxDB.Range` is set of methods to create [IDBKeyRange](https://developer.mozilla.org/en-US/docs/Web/API/IDBKeyRange)
+> The `BoxDB.Range` is a set of methods to create [IDBKeyRange](https://developer.mozilla.org/en-US/docs/Web/API/IDBKeyRange).
 
 ```javascript
 BoxDB.Range;
@@ -156,7 +154,7 @@ Methods
 
 #### BoxDB.Order
 
-> The `BoxDB.Order` is a set of [IDBCursor.direction](https://developer.mozilla.org/en-US/docs/Web/API/IDBCursor/direction)
+> The `BoxDB.Order` is a set of [IDBCursor.direction](https://developer.mozilla.org/en-US/docs/Web/API/IDBCursor/direction).
 
 ```javascript
 BoxDB.Order;
@@ -174,29 +172,34 @@ BoxDB.Order.DESC_UNIQUE; // 'prevunique'
 
 #### BoxDB.interrupt()
 
-> The interrupt() method returns a [TransactionTask](#transactiontask) to abort transaction
+> The `interrupt()` method of the BoxDB interface returns a [TransactionTask](#transactiontask) to abort transaction.
 
 ```javascript
-BoxDB.interrupt(); // TransactionTask
+const abortTask = BoxDB.interrupt(); // TransactionTask
 
 // Usage
-db.transaction([Task_1, Task_2, BoxDB.interrupt(), Task_3]);
+db.transaction(
+  Task_1,
+  Task_2,
+  abortTask,
+  Task_3
+);
 ```
 
 #### BoxDB.box()
 
-> The box() method of the BoxDB interface returns new model based on scheme
+> The `box()` method of the BoxDB interface returns new box based on schema.
 
 ```javascript
-db.box(name, scheme[, options]);
+db.box(name, schema[, options]);
 ```
 
 Parameters
 
 - **storeName**: `string`
   - Name of the object store
-- **scheme**: [BoxScheme](#boxscheme)
-  - Data scheme of the data to store
+- **schema**: [BoxSchema](#boxschema)
+  - Data schema of the data to store
 - **options**: [BoxOption](#boxoption) (`optional`)
   - Object store options
 
@@ -206,10 +209,10 @@ Return value
 
 #### BoxDB.open()
 
-> The `open()` method of the BoxDB interface open idb and create/update/delete object store based on registered models
+> The `open()` method of the BoxDB interface open IndexedDB and create/update/delete object store based on registered boxes.
 
 ```javascript
-db.open();
+await db.open();
 ```
 
 Return value
@@ -218,46 +221,25 @@ Return value
 
 #### BoxDB.transaction()
 
-> The `BoxDB.transaction()` method takes an list of [TransactionTasks](#transactiontask) as an input, and perform tasks in transaction sequentially.
+> The `BoxDB.transaction()` method takes an list of [TransactionTask](#transactiontask) as an input, and perform tasks in transaction sequentially.
+
 > Most important, if an error occurs in transaction, it is rolled back to the previous state.
 
 Parameters
 
-- **tasks**: [TransactionTask](#transactiontask)[]
+- **task**: [TransactionTask](#transactiontask)[]
   - Transaction tasks
 
 Return value
 
-- **void**
+- **Promise<void>**
 
-### TransactionTask
+### BoxSchema
 
-> The `TransactionTask` is a value object for using in [transaction()](#transaction). It can be created with `$` prefixed methods like [$get()](#$get), [$delete()](#$delete).
-
-### BoxOptions
-
-> Object store options
+> The `BoxSchema` is an object that for data model. It's includes field name with data type, and detailed options(key/index).
 
 ```typescript
-interface BoxOptions {
-  autoIncrement?: boolean;
-  force?: boolean;
-}
-```
-
-- **autoIncrement**: `boolean` (default: `false`)
-  - Use [in-line key](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API/Basic_Concepts_Behind_IndexedDB#gloss_inline_key) for this object store
-  - For [autoIncrement](https://developer.mozilla.org/en-US/docs/Web/API/IDBObjectStore/autoIncrement) flag
-- **force**: `boolean` (default: `false`)
-  - Force update when version update
-  - WARNING: This option will be drop and recreating object store
-
-### BoxScheme
-
-> The `BoxScheme` is definition object for field name and data type and key/index options mapping
-
-```typescript
-interface BoxScheme {
+interface BoxSchema {
   [field: string]: ConfiguredType | BoxDataTypes;
 }
 
@@ -285,8 +267,8 @@ type ConfiguredType = {
 
 ```javascript
 // Example
-const scheme = {
-  // Method 1. Define in detail
+const schema = {
+  // Method 1. Define field in detail
   name: {
     type: BoxDB.Types.STRING,
     index: true,
@@ -302,19 +284,37 @@ Options
 - **type**: [BoxDB.Types](#boxdbtypes)
   - Type of this property (used by type checking)
 - **key**: `boolean` (`optional`)
-  - Set this property as [out-of-line key](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API/Basic_Concepts_Behind_IndexedDB#gloss_outofline_key)
-  - Can not change out-of-line key after versions of this model
-    - **_If you want change, create new model after drop_** (define model with `force` option)
+  - Set this property as [in-line key](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API/Basic_Concepts_Behind_IndexedDB#gloss_inline_key)
+  - Can be set in-line key only once each object store
+    - **_If you want change, create new model after drop_** (Or create box with `force` option)
 - **index**: `boolean` (`optional`)
   - [Create](https://developer.mozilla.org/en-US/docs/Web/API/IDBObjectStore/createIndex) or [delete](https://developer.mozilla.org/en-US/docs/Web/API/IDBObjectStore/deleteIndex) index for this property
-  - If you want search this property values by index, must enable
+  - If you want search values on this field via index, should set to `true`
 - **unique**: `boolean` (`optional`)
   - Add [unique constraint](https://developer.mozilla.org/en-US/docs/Web/API/IDBObjectStore/createIndex#parameters) to this property's index
-    - **_`index` option required_**
+    - Must have use with `index` option
+
+### BoxOptions
+
+> Options for create box.
+
+```typescript
+interface BoxOptions {
+  autoIncrement?: boolean;
+  force?: boolean;
+}
+```
+
+- **autoIncrement**: `boolean` (default: `false`)
+  - Use [out-of-line key](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API/Basic_Concepts_Behind_IndexedDB#gloss_outofline_key) for this object store
+  - For [autoIncrement](https://developer.mozilla.org/en-US/docs/Web/API/IDBObjectStore/autoIncrement) flag
+- **force**: `boolean` (default: `false`)
+  - Force update when [versionchange](https://developer.mozilla.org/en-US/docs/Web/API/IDBDatabase/versionchange_event) event
+  - WARNING: This option will be drop exist object store before create
 
 ### BoxData
 
-> Type of object based on model's [BoxScheme](#boxscheme)
+> Data of based on [BoxSchema](#boxschema).
 
 ```typescript
 // Sample model
@@ -335,26 +335,73 @@ const User = db.box('user', {
   }
 });
 
-// User model based BoxData will be inferenced like this
+// BoxData will be inferenced like this
 type BoxData = {
   _id: number
   name: string,
   age: number,
   email: string
 }
+```
 
-// Sample data
-const data = {
-  _id: 1,
-  name: 'Tom',
-  age: 12,
-  email: 'tom@host.com'
+### OptionalBoxData
+
+> The `OptionalBoxData` type is all properties of [BoxData](#boxdata) changed to optional.
+
+```typescript
+type OptionalBoxData<S extends BoxSchema> = Partial<BoxData<S>>;
+```
+
+### BoxRange
+
+> The `BoxRange` is an object for query with value or [IDBKeyRange](https://developer.mozilla.org/en-US/docs/Web/API/IDBKeyRange).
+
+```javascript
+// using in query(), $query()
+
+// Find age = 10 (should `age` field is defined to index)
+const range_1 = {
+  value: 10,
+  target: 'age',
 };
+
+// Find in-line-key(_id) < 5
+const range_2 = {
+  value: BoxDB.Range.lower(5),
+};
+
+Box.query(range_1);
+Box.query(range_2);
+```
+
+Properties
+
+- **value**: [BoxDB.Range](#boxdbrange) or [IDBValidKey](https://microsoft.github.io/PowerBI-JavaScript/modules/_node_modules_typedoc_node_modules_typescript_lib_lib_dom_d_.html#idbvalidkey) value
+- **target**: `string` (`optional`)
+  - Must have set name of indexed box field
+  - If target is empty, follows [in-line key](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API/Basic_Concepts_Behind_IndexedDB#gloss_inline_key)
+
+### BoxFilterFunction
+
+> The `BoxFilterFunction` is a function to be run for each records in object store. This function will recive [BoxData](#boxdata) and should returns bool value
+
+```javascript
+// using in find(), $find()
+
+const filterFunction_1 = (data) => data.age === 10;
+const filterFunction_2 = (data) => !data.name === 'UNKNOWN';
+const filterFunction_3 = (data) => true;
+
+Box.find(
+  filterFunction_1,
+  filterFunction_2,
+  filterFunction_3
+);
 ```
 
 ### Box
 
-> The Box object can be control specified object store or use as value
+> The `Box` is abstract model that control object store.
 
 ```javascript
 const User = db.box('user', {
@@ -370,8 +417,8 @@ const User = db.box('user', {
   email: BoxDB.Types.STRING
 });
 
-// As value
-// (1) Create empty BoxData
+// Can be create BoxData
+// (1) Create empty data
 const u1 = new User();
 u1.name // string
 
@@ -382,7 +429,7 @@ const u2 = new User({
   age: 12
 });
 
-// Model methods for single transactions
+// Model methods for single transaction
 User.get(key);
 User.put(value, key);
 User.delete(key);
@@ -409,8 +456,8 @@ Parameters
 
 - **storeName**: `string`
   - Name of the object store
-- **scheme**: [BoxScheme](#boxscheme)
-  - Data scheme of the data to store
+- **schema**: [BoxSchema](#boxschema)
+  - Data schema of the data to store
 - **options**: [BoxOption](#boxoption) (`optional`)
   - Object store options
 
@@ -424,25 +471,26 @@ Methods
 - Box.delete(key): Delete record from object store
 - Box.clear(key): Clear all records from object store
 - Box.drop(key): Drop the object store
-- Box.find(...filters): Returns `BoxCursorHandler`, Transaction by [cursor](https://developer.mozilla.org/en-US/docs/Web/API/IDBCursor)
-  - find().get(): Get all of records
+- Box.find(...filters): Returns `BoxCursorHandler`, Transaction by [IDBCursor](https://developer.mozilla.org/en-US/docs/Web/API/IDBCursor)
+  - find().get(): Get records
   - find().update(updateValue): Update records
   - find().delete(): Delete records
-- Box.query(range): Returns `BoxCursorHandler`, Transaction by [cursor](https://developer.mozilla.org/en-US/docs/Web/API/IDBCursor)
-  - query().get(): Get all of records
+- Box.query(range): Returns `BoxCursorHandler`, Transaction by [IDBCursor](https://developer.mozilla.org/en-US/docs/Web/API/IDBCursor)
+  - query().get(): Get records
   - query().update(updateValue): Update records
   - query().delete(): Delete records
-- [Box.$add()](#box$add)
-- [Box.$put()](#box$put)
-- [Box.$delete()](#box$delete)
-- [Box.$find()](#box$find)
+- [Box.$add()](#box$add): Returns [TransactionTask](#transactiontask) that add record.
+- [Box.$put()](#box$put): Returns [TransactionTask](#transactiontask) that update record.
+- [Box.$delete()](#box$delete): Returns [TransactionTask](#transactiontask) that delete record.
+- [Box.$query()](#box$find): Returns [TransactionCursorHandler](#transactioncursorhandler).
+- [Box.$find()](#box$find): Returns [TransactionCursorHandler](#transactioncursorhandler).
 
 #### Box.getName()
 
 > The `getName()` methods returns current object store name
 
 ```javascript
-Model.getName();
+Box.getName();
 ```
 
 Return value
@@ -454,7 +502,7 @@ Return value
 > The `getVersion()` methods returns target version of database
 
 ```javascript
-Model.getVersion();
+Box.getVersion();
 ```
 
 Return value
@@ -463,11 +511,11 @@ Return value
 
 #### Box.add()
 
-> The `add()` method of the BoxModel interface validate data and store to object store
+> The `add()` method of the Box interface validate data and store to object store
 
 ```javascript
-Model.add(value[, key]);
-Model.add({ id: 1, name: 'Tom', age: 15 });
+Box.add(value[, key]);
+Box.add({ id: 1, name: 'Tom', age: 15 });
 ```
 
 Parameters
@@ -476,7 +524,7 @@ Parameters
   - The value to be stored.
 - **key**: [IDBValidKey](https://microsoft.github.io/PowerBI-JavaScript/modules/_node_modules_typedoc_node_modules_typescript_lib_lib_dom_d_.html#idbvalidkey) (`optional`)
   - The key to use to identify the record. If unspecified, it results to null.
-  - Using this parameter when model defined with `autoIncrement` option.
+  - Using this parameter when box defined with `autoIncrement` option.
 
 Return value
 
@@ -485,10 +533,10 @@ Return value
 
 #### Box.get()
 
-> The `get()` method of the BoxModel interface returns an specific record data from object store
+> The `get()` method of the Box interface returns an specific record data from object store
 
 ```javascript
-Model.get(key);
+Box.get(key);
 ```
 
 Parameters
@@ -502,10 +550,10 @@ Return value
 
 #### Box.put()
 
-> The `put()` method of the BoxModel interface updates a given record in a database, or inserts a new record if the given item does not already exist.
+> The `put()` method of the Box interface updates a given record in a database, or inserts a new record if the given item does not already exist.
 
 ```javascript
-Model.put(value[, key]);
+Box.put(value[, key]);
 ```
 
 Parameters
@@ -514,7 +562,7 @@ Parameters
   - The item you wish to update (or insert).
 - **key**: [IDBValidKey](https://microsoft.github.io/PowerBI-JavaScript/modules/_node_modules_typedoc_node_modules_typescript_lib_lib_dom_d_.html#idbvalidkey) (`optional`)
   - The key that identifies the record to be updated.
-  - Using this parameter when model defined with `autoIncrement` option.
+  - Using this parameter when box defined with `autoIncrement` option.
 
 Return value
 
@@ -522,10 +570,10 @@ Return value
 
 #### Box.delete()
 
-> The `delete()` method of the BoxModel interface deletes target record
+> The `delete()` method of the Box interface deletes target record
 
 ```javascript
-Model.delete(key);
+Box.delete(key);
 ```
 
 Parameters
@@ -537,47 +585,51 @@ Return value
 
 - **Promise<void>**
 
-#### Box.find()
-
-> The `find()` method of the BoxModel interface filtering records and get/updates/deletes record using [IDBCursor](https://developer.mozilla.org/en-US/docs/Web/API/IDBCursor)
-
-```javascript
-Model.find(filter);
-```
-
 ### Box.query()
 
-> WIP
+> The `query()` method of the Box interface retrive records via value or [IDBRange](https://developer.mozilla.org/en-US/docs/Web/API/IDBRange). and also get/update/delete records like [Box.find()](#boxfind)
 
 Parameters
 
-- **filter**: [CursorQuery](#cursorquery)
+- **filter**: [CursorQuery](#cursorquery) (`optional`)
 
 Return value
 
 - **[BoxCursorHandler](#boxcursorhandler)**
+
+#### Box.find()
+
+> The `find()` method of the Box interface filters with all records that pass the test implemented by the provided function and get/updates/deletes record using [IDBCursor](https://developer.mozilla.org/en-US/docs/Web/API/IDBCursor)
+
+```javascript
+Box.find(...filter);
+```
+
+Parameters
+
+- **filter**: [BoxFilterFunction](#boxfilterfunction)
 
 #### Box.clear()
 
 > The `BoxMode.clear()` method clears all of data in object store.
 
 ```javascript
-Model.clear();
+Box.clear();
 ```
 
 Return value
 
-- **void**
+- **Promise<void>**
 
 #### Box.$add()
 
-> The `$add()` of the BoxModel interface returns [TransactionTask](#transactiontask) for adding a record in [transaction()](#boxdbtransaction)
+> The `$add()` of the Box interface returns [TransactionTask](#transactiontask) for adding a record in [transaction()](#boxdbtransaction)
 
-> And also method names that return [TransactionTask](#transactiontask) have `$` prefix on front
+> `$` Prefixed methods returns [TransactionTask](#transactiontask)
 
 ```javascript
-Model.$add(value[, key]);
-Model.$add({ id: 2, name: 'Carl', age: 12 });
+Box.$add(value[, key]);
+Box.$add({ id: 2, name: 'Carl', age: 12 });
 ```
 
 Parameters
@@ -586,7 +638,7 @@ Parameters
   - The value to be stored.
 - **key**: [IDBValidKey](https://microsoft.github.io/PowerBI-JavaScript/modules/_node_modules_typedoc_node_modules_typescript_lib_lib_dom_d_.html#idbvalidkey) (`optional`)
   - The key to use to identify the record. If unspecified, it results to null.
-  - Using this parameter when model defined with `autoIncrement` option.
+  - Using this parameter when box defined with `autoIncrement` option.
 
 Return value
 
@@ -594,10 +646,10 @@ Return value
 
 #### Box.$put()
 
-> The `$put()` of the BoxModel interface returns a [TransactionTask](#transactiontask) for updating or adding a record in [transaction()](#boxdbtransaction)
+> The `$put()` of the Box interface returns a [TransactionTask](#transactiontask) for updating or adding a record in [transaction()](#boxdbtransaction)
 
 ```javascript
-Model.$put(value[, key]);
+Box.$put(value[, key]);
 ```
 
 Parameters
@@ -606,7 +658,7 @@ Parameters
   - The item you wish to update (or insert).
 - **key**: [IDBValidKey](https://microsoft.github.io/PowerBI-JavaScript/modules/_node_modules_typedoc_node_modules_typescript_lib_lib_dom_d_.html#idbvalidkey) (`optional`)
   - The key that identifies the record to be updated.
-  - Using this parameter when model defined with `autoIncrement` option.
+  - Using this parameter when box defined with `autoIncrement` option.
 
 Return value
 
@@ -614,60 +666,66 @@ Return value
 
 #### Box.$delete()
 
-> The `$delete()` of the BoxModel interface returns a [TransactionTask](#transactiontask) for deleting specified record in [transaction()](#boxdbtransaction)
+> The `$delete()` of the Box interface returns a [TransactionTask](#transactiontask) for deleting specified record in [transaction()](#boxdbtransaction)
 
 ```javascript
-Model.$delete(key);
+Box.$delete(key);
 ```
 
 Parameters
 
-- **value**: [BoxData](#boxdata)
-  - The item you wish to update (or insert).
 - **key**: [IDBValidKey](https://microsoft.github.io/PowerBI-JavaScript/modules/_node_modules_typedoc_node_modules_typescript_lib_lib_dom_d_.html#idbvalidkey) (`optional`)
-  - The key that identifies the record to be updated.
-  - Using this parameter when model defined with `autoIncrement` option.
+  - The key that identifies the record to be deleted.
+  - Using this parameter when box defined with `autoIncrement` option.
 
 Return value
 
-- **key**: [IDBValidKey](https://microsoft.github.io/PowerBI-JavaScript/modules/_node_modules_typedoc_node_modules_typescript_lib_lib_dom_d_.html#idbvalidkey)
-  - The key that identifies the record to be deleted.
+- **[TransactionTask](#transactiontask)**
+
+### Box.$query()
+
+> The `$query()` method of the Box interface retrive records via value or [IDBRange](https://developer.mozilla.org/en-US/docs/Web/API/IDBRange). and also get/update/delete records like [Box.$find()](#box$find)
+
+```javascript
+Box.$query(range);
+```
+
+Parameters
+
+- **range**: [BoxRange](#boxrange) (`optional`)
+
+Return value
+
+- **[TransactionCursorHandler](#transactioncursorhandler)**
 
 #### Box.$find()
 
-> The `$find()` method of the BoxModel interface returns a [TransactionTask](#transactiontask) for filtering records and update/delete via [IDBCursor](https://developer.mozilla.org/en-US/docs/Web/API/IDBCursor) in [transaction()](#boxdbtransaction)
+> The `$find()` method of the Box interface returns a [TransactionTask](#transactiontask) for filtering records and update/delete via [IDBCursor](https://developer.mozilla.org/en-US/docs/Web/API/IDBCursor) in [transaction()](#boxdbtransaction)
 
 ```javascript
-Model.$find(filter);
+Box.$find(...filter);
 ```
 
 Parameters
 
-- **filter**: [CursorQuery](#cursorquery)
+- **filter**: [BoxFilterFunction](#boxfilterfunction)
 
 Return value
 
-- **[BoxCursorTask](#boxcursortask)**
+- **[TransactionCursorHandler](#transactioncursorhandler)**
 
 ### BoxCursorHandler
 
-> The `BoxCursorHandler` interface using [IDBCursor](https://developer.mozilla.org/en-US/docs/Web/API/IDBCursor)
+> The `BoxCursorHandler` interface using [IDBCursor](https://developer.mozilla.org/en-US/docs/Web/API/IDBCursor).
 
 ```typescript
-interface BoxCursorHandler<S extends BoxScheme> {
-  get(order?: IDBCursorDirection, limit?: number): Promise<BoxData<S>[]>;
-  update(value: OptionalBoxData<S>): Promise<void>;
-  delete(): Promise<void>;
-}
+Box.query(...).get(order, limit);
+Box.query(...).update(updateValue);
+Box.query(...).delete();
 
-// Using cursor
-Model.find().get(order, limit);
-Model.find().update(value);
-Model.find().delete();
-
-Model.query().get(order, limit);
-Model.query().update(value);
-Model.query().delete();
+Box.find(...).get(order, limit);
+Box.find(...).update(updateValue);
+Box.find(...).delete();
 ```
 
 Methods
@@ -681,8 +739,8 @@ Methods
 > The `get()` method of the BoxCursorHandler interface uses [IDBCursor](https://developer.mozilla.org/en-US/docs/Web/API/IDBCursor) and returns a filtered list of record data from object store.
 
 ```javascript
-Model.find(...).get(order, limit);
-Model.query(...).get(order, limit);
+Box.find(...).get(order, limit);
+Box.query(...).get(order, limit);
 ```
 
 Parameters
@@ -698,33 +756,87 @@ Parameters
 
 Return value
 
-- **[BoxCursorHandler](#boxcursorhandler)**
+- **[Promise<BoxData[]>](#boxdata)**
 
 #### BoxCursorHandler.update()
 
-> WIP
+> The `update()` method of the BoxCursorHandler interface uses [IDBCursor](https://developer.mozilla.org/en-US/docs/Web/API/IDBCursor) and update a filtered records data from object store.
+
+```javascript
+Box.query(...).update(updateValue);
+Box.find(...).update(updateValue);
+```
+
+Parameters
+
+- **updateValue**: [OptionalBoxData](#optionalboxdata)
+
+Return value
+
+- **Promise<void>**
 
 #### BoxCursorHandler.delete()
 
-> WIP
+> The `delete()` method of the BoxCursorHandler interface uses [IDBCursor](https://developer.mozilla.org/en-US/docs/Web/API/IDBCursor) and delete a filtered records data from object store.
 
-### BoxCursorTask
+```javascript
+Box.query(...).delete();
+Box.find(...).delete();
+```
 
-> Data transaction with [cursor](https://developer.mozilla.org/en-US/docs/Web/API/IDBCursor)
+Return value
+
+- **Promise<void>**
+
+### TransactionCursorHandler
 
 ```typescript
-// TODO
+Box.$query(...).update(updateValue);
+Box.$query(...).delete();
+
+Box.$find(...).update(updateValue);
+Box.$find(...).delete();
 ```
 
 Methods
 
-- [BoxCursorTask.update()](#boxcursortaskupdate)
-- [BoxCursorTask.delete()](#boxcursortaskdelete)
+- [TransactionCursorHandler.update()](#transactioncursorhandlerupdate)
+- [TransactionCursorHandler.delete()](#transactioncursorhandlerdelete)
 
-#### BoxCursorTask.update()
+#### TransactionCursorHandler.update()
 
-> WIP
+> The `TransactionCursorHandler.update()` interface behaves the same as [BoxCursorHandler.update()](#boxcursorhandlerupdate), but returns [TransactionTask](#transactiontask).
 
-#### BoxCursorTask.delete()
+```javascript
+const task_1 = Box.$find(...).update(updateValue);
+const task_2 = Box.$query(...).update(updateValue);
+```
 
-> WIP
+Parameters
+
+- **updateValue**: [OptionalBoxData](#optionalboxdata)
+
+Return value
+
+- **[TransactionTask](#transactiontask)**
+
+#### TransactionCursorHandler.delete()
+
+> The `TransactionCursorHandler.delete()` interface behaves the same as [BoxCursorHandler.delete()](#boxcursorhandlerdelete), but returns [TransactionTask](#transactiontask).
+
+```javascript
+const task_1 = Box.$find(...).delete();
+const task_2 = Box.$query(...).delete();
+```
+
+Parameters
+
+- **updateValue**: [OptionalBoxData](#optionalboxdata)
+
+Return value
+
+- **[TransactionTask](#transactiontask)**
+
+### TransactionTask
+
+> The `TransactionTask` is a value object for using in [transaction()](#transaction). It can be created with `$` prefixed methods like [$get()](#$get), [$delete()](#$delete).
