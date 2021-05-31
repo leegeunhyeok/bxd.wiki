@@ -34,13 +34,13 @@ Boxdb is a promise-based browser ORM for [IndexedDB](https://developer.mozilla.o
   - [Box.put(value[, key])](#boxput)
   - [Box.delete(key)](#boxdelete)
   - [Box.query(range)](#boxquery)
-  - [Box.find(...filter)](#boxfind)
+  - [Box.filter(...predicate)](#boxfilter)
   - [Box.clear()](#boxclear)
   - [Box.$add(value[, key])](#box$add)
   - [Box.$put(value[, key])](#box$put)
   - [Box.$delete(key)](#box$delete)
   - [Box.$query(range)](#box$query)
-  - [Box.$find(...filter)](#box$find)
+  - [Box.$filter(...predicate)](#box$filter)
 - [BoxCursorHandler](#boxcursorhandler)
   - [BoxCursorHandler.get([, order, limit])](#boxcursorhandlerget)
   - [BoxCursorHandler.update(updateValue)](#boxcursorhandlerupdate)
@@ -386,16 +386,16 @@ Properties
 > The `BoxFilterFunction` is a function to be run for each records in object store. This function will recive [BoxData](#boxdata) and should returns bool value
 
 ```javascript
-// using in find(), $find()
+// using in filter(), $filter()
 
-const filterFunction_1 = (data) => data.age === 10;
-const filterFunction_2 = (data) => !data.name === 'UNKNOWN';
-const filterFunction_3 = (data) => true;
+const predicate_1 = (data) => data.age === 10;
+const predicate_2 = (data) => !data.name === 'UNKNOWN';
+const predicate_3 = (data) => true;
 
-Box.find(
-  filterFunction_1,
-  filterFunction_2,
-  filterFunction_3
+Box.filter(
+  predicate_1,
+  predicate_2,
+  predicate_3,
 );
 ```
 
@@ -435,21 +435,21 @@ User.put(value, key);
 User.delete(key);
 User.clear();
 User.drop();
-User.find(...filters).get(order, limit);
-User.find(...filters).update(updateValue);
-User.find(...filters).delete();
 User.query(range).get(order, limit);
 User.query(range).update(updateValue);
 User.query(range).delete();
+User.filter(...predicate).get(order, limit);
+User.filter(...predicate).update(updateValue);
+User.filter(...predicate).delete();
 
 // Returns TransactionTask for BoxDB.transaction()
 User.$get(key);
 User.$put(key, value);
 User.$delete(key);
-User.$find(...filters).update(updateValue);
-User.$find(...filters).delete();
 User.$query(range).update(updateValue);
 User.$query(range).delete();
+User.$filter(...predicate).update(updateValue);
+User.$filter(...predicate).delete();
 ```
 
 Parameters
@@ -471,19 +471,19 @@ Methods
 - Box.delete(key): Delete record from object store
 - Box.clear(key): Clear all records from object store
 - Box.drop(key): Drop the object store
-- Box.find(...filters): Returns `BoxCursorHandler`, Transaction by [IDBCursor](https://developer.mozilla.org/en-US/docs/Web/API/IDBCursor)
-  - find().get(): Get records
-  - find().update(updateValue): Update records
-  - find().delete(): Delete records
 - Box.query(range): Returns `BoxCursorHandler`, Transaction by [IDBCursor](https://developer.mozilla.org/en-US/docs/Web/API/IDBCursor)
   - query().get(): Get records
   - query().update(updateValue): Update records
   - query().delete(): Delete records
+- Box.filter(...predicate): Returns `BoxCursorHandler`, Transaction by [IDBCursor](https://developer.mozilla.org/en-US/docs/Web/API/IDBCursor)
+  - filter().get(): Get records
+  - filter().update(updateValue): Update records
+  - filter().delete(): Delete records
 - [Box.$add()](#box$add): Returns [TransactionTask](#transactiontask) that add record.
 - [Box.$put()](#box$put): Returns [TransactionTask](#transactiontask) that update record.
 - [Box.$delete()](#box$delete): Returns [TransactionTask](#transactiontask) that delete record.
-- [Box.$query()](#box$find): Returns [TransactionCursorHandler](#transactioncursorhandler).
-- [Box.$find()](#box$find): Returns [TransactionCursorHandler](#transactioncursorhandler).
+- [Box.$query()](#box$query): Returns [TransactionCursorHandler](#transactioncursorhandler).
+- [Box.$filter()](#box$filter): Returns [TransactionCursorHandler](#transactioncursorhandler).
 
 #### Box.getName()
 
@@ -587,27 +587,27 @@ Return value
 
 ### Box.query()
 
-> The `query()` method of the Box interface retrive records via value or [IDBRange](https://developer.mozilla.org/en-US/docs/Web/API/IDBRange). and also get/update/delete records like [Box.find()](#boxfind)
+> The `query()` method of the Box interface retrive records via value or [IDBRange](https://developer.mozilla.org/en-US/docs/Web/API/IDBRange). and also get/update/delete records like [Box.query()](#boxfilter)
 
 Parameters
 
-- **filter**: [CursorQuery](#cursorquery) (`optional`)
+- **range**: [BoxRange](#boxrange) (`optional`)
 
 Return value
 
 - **[BoxCursorHandler](#boxcursorhandler)**
 
-#### Box.find()
+#### Box.filter()
 
-> The `find()` method of the Box interface filters with all records that pass the test implemented by the provided function and get/updates/deletes record using [IDBCursor](https://developer.mozilla.org/en-US/docs/Web/API/IDBCursor)
+> The `filter()` method of the Box interface filters with all records that pass the test implemented by the provided function and get/updates/deletes record using [IDBCursor](https://developer.mozilla.org/en-US/docs/Web/API/IDBCursor)
 
 ```javascript
-Box.find(...filter);
+Box.filter(...predicate);
 ```
 
 Parameters
 
-- **filter**: [BoxFilterFunction](#boxfilterfunction)
+- **predicate**: [BoxFilterFunction](#boxfilterfunction)[] (`optional`)
 
 #### Box.clear()
 
@@ -684,7 +684,7 @@ Return value
 
 ### Box.$query()
 
-> The `$query()` method of the Box interface retrive records via value or [IDBRange](https://developer.mozilla.org/en-US/docs/Web/API/IDBRange). and also get/update/delete records like [Box.$find()](#box$find)
+> The `$query()` method of the Box interface retrive records via value or [IDBRange](https://developer.mozilla.org/en-US/docs/Web/API/IDBRange). and also get/update/delete records like [Box.query()](#boxquery)
 
 ```javascript
 Box.$query(range);
@@ -698,17 +698,17 @@ Return value
 
 - **[TransactionCursorHandler](#transactioncursorhandler)**
 
-#### Box.$find()
+#### Box.$filter()
 
-> The `$find()` method of the Box interface returns a [TransactionTask](#transactiontask) for filtering records and update/delete via [IDBCursor](https://developer.mozilla.org/en-US/docs/Web/API/IDBCursor) in [transaction()](#boxdbtransaction)
+> The `$filter()` method of the Box interface returns a [TransactionTask](#transactiontask) for filtering records and update/delete via [IDBCursor](https://developer.mozilla.org/en-US/docs/Web/API/IDBCursor) in [transaction()](#boxdbtransaction)
 
 ```javascript
-Box.$find(...filter);
+Box.$filter(...predicate);
 ```
 
 Parameters
 
-- **filter**: [BoxFilterFunction](#boxfilterfunction)
+- **predicate**: [BoxFilterFunction](#boxfilterfunction)[] (`optional`)
 
 Return value
 
@@ -723,9 +723,9 @@ Box.query(...).get(order, limit);
 Box.query(...).update(updateValue);
 Box.query(...).delete();
 
-Box.find(...).get(order, limit);
-Box.find(...).update(updateValue);
-Box.find(...).delete();
+Box.filter(...).get(order, limit);
+Box.filter(...).update(updateValue);
+Box.filter(...).delete();
 ```
 
 Methods
@@ -739,8 +739,8 @@ Methods
 > The `get()` method of the BoxCursorHandler interface uses [IDBCursor](https://developer.mozilla.org/en-US/docs/Web/API/IDBCursor) and returns a filtered list of record data from object store.
 
 ```javascript
-Box.find(...).get(order, limit);
 Box.query(...).get(order, limit);
+Box.filter(...).get(order, limit);
 ```
 
 Parameters
@@ -749,7 +749,6 @@ Parameters
   - Default: **BoxDB.Order.ASC**
   - Uses in open [IDBCursor](https://developer.mozilla.org/en-US/docs/Web/API/IDBCursor)
   - Ordering based on specified index (default: [in-line key](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API/Basic_Concepts_Behind_IndexedDB#gloss_inline_key))
-    - Can be using specified index with [CursorQuery](#cursorquery) of find/find2
 - **limit**: `number` (`optional`)
   - Default: _unlimited_
   - If you need only a specified number of records from a object store, use a limit parameter.
@@ -764,7 +763,7 @@ Return value
 
 ```javascript
 Box.query(...).update(updateValue);
-Box.find(...).update(updateValue);
+Box.filter(...).update(updateValue);
 ```
 
 Parameters
@@ -781,7 +780,7 @@ Return value
 
 ```javascript
 Box.query(...).delete();
-Box.find(...).delete();
+Box.filter(...).delete();
 ```
 
 Return value
@@ -794,8 +793,8 @@ Return value
 Box.$query(...).update(updateValue);
 Box.$query(...).delete();
 
-Box.$find(...).update(updateValue);
-Box.$find(...).delete();
+Box.$filter(...).update(updateValue);
+Box.$filter(...).delete();
 ```
 
 Methods
@@ -808,8 +807,8 @@ Methods
 > The `TransactionCursorHandler.update()` interface behaves the same as [BoxCursorHandler.update()](#boxcursorhandlerupdate), but returns [TransactionTask](#transactiontask).
 
 ```javascript
-const task_1 = Box.$find(...).update(updateValue);
-const task_2 = Box.$query(...).update(updateValue);
+const task_1 = Box.$query(...).update(updateValue);
+const task_2 = Box.$filter(...).update(updateValue);
 ```
 
 Parameters
@@ -825,8 +824,8 @@ Return value
 > The `TransactionCursorHandler.delete()` interface behaves the same as [BoxCursorHandler.delete()](#boxcursorhandlerdelete), but returns [TransactionTask](#transactiontask).
 
 ```javascript
-const task_1 = Box.$find(...).delete();
-const task_2 = Box.$query(...).delete();
+const task_1 = Box.$query(...).delete();
+const task_2 = Box.$filter(...).delete();
 ```
 
 Parameters
