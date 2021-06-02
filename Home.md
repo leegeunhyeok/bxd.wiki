@@ -4,11 +4,17 @@
 
 <img src="https://user-images.githubusercontent.com/26512984/113550066-6b21bd00-962d-11eb-8e27-835d543199fe.png" width="250">
 
-Boxdb is a promise-based browser ORM for [IndexedDB](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API)
+Boxdb is a promise-based browser ORM for [IndexedDB](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API) (WIP...)
 
 </div>
 
 👉 [Check browser supports](https://leegeunhyeok.github.io/bxd/demo)
+
+> 🚨 DO NOT REFERENCE THIS CONTENTS ! ! !
+
+> 🚨 NEED UPDATE DOCUMENTS.
+
+> 🚨 THIS CONTENT WILL BE UPDATED JUST BEFORE RELEASE `Stable v1.0.0`
 
 ## Table of Contents
 
