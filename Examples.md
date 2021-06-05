@@ -8,7 +8,7 @@
 
 ## Demos
 
-- [daily-note](https://daily-note.vercel.app)
+- [any-note](https://any-note.vercel.app)
 
 ## Basic
 
