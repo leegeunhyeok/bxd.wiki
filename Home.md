@@ -46,7 +46,7 @@ Boxdb is a promise-based browser ORM for [IndexedDB](https://developer.mozilla.o
   - [Box.$delete(key)](#box$delete)
   - [Box.$find([, range, [, ...predicate]])](#box$find)
 - [BoxCursorHandler](#boxcursorhandler)
-  - [BoxCursorHandler.get([, order, limit])](#boxcursorhandlerget)
+  - [BoxCursorHandler.get([, order[, limit]])](#boxcursorhandlerget)
   - [BoxCursorHandler.update(updateValue)](#boxcursorhandlerupdate)
   - [BoxCursorHandler.delete()](#boxcursorhandlerdelete)
 - [TransactionCursorHandler](#transactioncursorhandler)
