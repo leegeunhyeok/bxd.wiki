@@ -18,6 +18,12 @@ Boxdb is a promise-based browser ORM for [IndexedDB](https://developer.mozilla.o
 
 ## Table of Contents
 
+- Integrations
+  - [TypeScript](https://github.com/leegeunhyeok/bxd/wiki/TypeScript)
+  - [Web Workers](https://github.com/leegeunhyeok/bxd/wiki/Web-Workers)
+
+---
+
 - [BoxDB](#boxdb)
   - [BoxDB.Types](#boxdbtypes) `static`
   - [BoxDB.Range](#boxdbrange) `static`
@@ -29,7 +35,6 @@ Boxdb is a promise-based browser ORM for [IndexedDB](https://developer.mozilla.o
 - [BoxSchema](#boxschema)
 - [BoxOptions](#boxoptions)
 - [BoxData](#boxdata)
-- [OptionalBoxData](#optionalboxdata)
 - [BoxRange](#boxrange)
 - [BoxFilterFunction](#boxfilterfunction)
 - [Box](#box)
@@ -358,14 +363,6 @@ type BoxData = {
   age: number,
   email: string
 }
-```
-
-### OptionalBoxData
-
-> The `OptionalBoxData` type is all properties of [BoxData](#boxdata) changed to optional.
-
-```typescript
-type OptionalBoxData<S extends BoxSchema> = Partial<BoxData<S>>;
 ```
 
 ### BoxRange
@@ -742,7 +739,7 @@ Box.find(...).update(updateValue);
 
 Parameters
 
-- **updateValue**: [OptionalBoxData](#optionalboxdata)
+- **updateValue**: Partial<[BoxData]>(#boxdata)
 
 Return value
 
@@ -783,7 +780,7 @@ const task = Box.$find(...).update(updateValue);
 
 Parameters
 
-- **updateValue**: [OptionalBoxData](#optionalboxdata)
+- **updateValue**: Partial<[BoxData]>(#boxdata)
 
 Return value
 
